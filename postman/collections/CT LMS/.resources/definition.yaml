@@ -1,0 +1,11 @@
+$kind: collection
+name: 'CT LMS'
+description: 'Kiểm thử tự động toàn bộ API CT LMS qua Ocelot Gateway (5200) và 4 service (5201-5204): Auth/RBAC, 5 luồng nghiệp vụ, RESTful v1. Xem postman/README.md.'
+scripts:
+  - type: http:afterResponse
+    code: |-
+      // Áp dụng cho MỌI request trong collection
+      pm.test('Thời gian phản hồi < ' + (pm.environment.get('maxResponseTimeMs') || 3000) + ' ms', () =>
+        pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get('maxResponseTimeMs') || 3000)));
+      pm.test('Có header X-Correlation-Id để truy vết', () => pm.response.to.have.header('X-Correlation-Id'));
+    language: text/javascript

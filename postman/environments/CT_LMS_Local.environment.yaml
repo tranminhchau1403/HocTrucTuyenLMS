@@ -1,0 +1,62 @@
+name: CT_LMS_Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:5200'
+    description: API Gateway (Ocelot)
+  - key: loginServiceUrl
+    value: 'http://localhost:5201'
+    description: 'API_Login - gọi trực tiếp (health, route /api/v1)'
+  - key: adminServiceUrl
+    value: 'http://localhost:5202'
+    description: API_Admin - gọi trực tiếp
+  - key: teacherServiceUrl
+    value: 'http://localhost:5203'
+    description: API_GiangVien - gọi trực tiếp
+  - key: studentServiceUrl
+    value: 'http://localhost:5204'
+    description: API_SinhVien - gọi trực tiếp
+  - key: maxResponseTimeMs
+    value: '3000'
+    description: Ngưỡng thời gian phản hồi (ms)
+  - key: admin_username
+    value: admin
+    description: Tài khoản Admin trong dữ liệu seed
+  - key: teacher_username
+    value: giangvien01
+    description: Tài khoản Giảng viên trong dữ liệu seed
+  - key: student_username
+    value: hocvien001
+    description: Tài khoản Học viên trong dữ liệu seed
+  - key: admin_password
+    value: ''
+    description: Nhập cục bộ hoặc truyền qua --env-var; KHÔNG commit
+  - key: teacher_password
+    value: ''
+    description: Nhập cục bộ hoặc truyền qua --env-var; KHÔNG commit
+  - key: student_password
+    value: ''
+    description: Nhập cục bộ hoặc truyền qua --env-var; KHÔNG commit
+  - key: admin_token
+    value: ''
+    description: JWT Admin - tự điền bởi script đăng nhập
+  - key: teacher_token
+    value: ''
+    description: JWT Giảng viên - tự điền bởi script đăng nhập
+  - key: student_token
+    value: ''
+    description: JWT Học viên - tự điền bởi script đăng nhập
+  - key: refresh_token
+    value: ''
+    description: Refresh Token của Học viên - tự điền
+  - key: courseId
+    value: ''
+    description: ID khóa học thử nghiệm - tự điền ở Luồng 1
+  - key: lessonId
+    value: ''
+    description: ID bài giảng 1 - tự điền
+  - key: lesson2Id
+    value: ''
+    description: ID bài giảng 2 - tự điền
+  - key: quizId
+    value: ''
+    description: ID bài kiểm tra - tự điền

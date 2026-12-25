@@ -1,0 +1,39 @@
+$kind: http-request
+name: 'Thêm câu hỏi vào ngân hàng đề → 200'
+method: POST
+url: '{{baseUrl}}/gateway/GiangVien/BaiKiemTra/ThemCauHoi'
+order: 18000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{teacher_token}}'
+body:
+  type: json
+  content: |-
+    {
+      "maBaiKiemTra": {{quizId}},
+      "noiDung": "[PM] Đáp án nào đúng?",
+      "diem": 10,
+      "danhSachLuaChon": [
+        { "noiDung": "Đáp án sai", "laDapAnDung": false },
+        { "noiDung": "Đáp án đúng", "laDapAnDung": true }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+        pm.expect(j.data.maCauHoi).to.be.a('number');
+        pm.environment.set('questionId', j.data.maCauHoi);
+      });
+    language: text/javascript

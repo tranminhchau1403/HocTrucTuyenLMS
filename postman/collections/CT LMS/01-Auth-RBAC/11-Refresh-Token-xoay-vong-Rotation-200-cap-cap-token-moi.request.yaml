@@ -1,0 +1,38 @@
+$kind: http-request
+name: 'Refresh Token xoay vòng (Rotation) → 200, cấp cặp token mới'
+method: POST
+url: '{{baseUrl}}/gateway/XacThuc/RefreshToken'
+order: 11000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{refresh_token}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.environment.set('previous_refresh_token', pm.environment.get('refresh_token'));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+      });
+      pm.test("Refresh Token mới khác Refresh Token cũ, Access Token hợp lệ", () => {
+        const j = pm.response.json();
+        const d = j.data;
+        pm.expect(d.refreshToken).to.be.a('string').and.not.eql(pm.environment.get('previous_refresh_token'));
+        pm.expect(d.accessToken.split('.')).to.have.lengthOf(3);
+        pm.environment.set('refresh_token', d.refreshToken);
+        pm.environment.set('student_token', d.accessToken);
+      });
+    language: text/javascript

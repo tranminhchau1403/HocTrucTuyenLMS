@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Dùng lại Refresh Token cũ (Reuse Detection) → 401 và thu hồi toàn bộ phiên'
+method: POST
+url: '{{baseUrl}}/gateway/XacThuc/RefreshToken'
+order: 14000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{previous_refresh_token}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 401', () => pm.response.to.have.status(401));
+      pm.test("Body lỗi theo chuẩn ApiResponse / RFC 7807 (401)", () => {
+        const j = pm.response.json();
+        if ('success' in j) pm.expect(j.success, 'success').to.eql(false);
+        pm.expect(j.statusCode || j.status, 'statusCode/status').to.eql(401);
+        pm.expect(j.message || j.detail || j.title, 'message/detail').to.be.a('string').and.not.empty;
+      });
+    language: text/javascript

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi" ng-app="lmsApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khóa học đã đăng ký - CT LMS</title>
+  <link rel="icon" type="image/svg+xml" href="../img/ct-lms-logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../css/chung.css" />
+  <link rel="stylesheet" href="../css/giao-dien.css" />
+</head>
+<body ng-controller="KhoaHocCuaToiController as vm">
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <a href="tong-quan.html" class="header-brand" title="CT LMS">
+          <img src="../img/ct-lms-logo.svg" alt="CT LMS Logo" class="h-8 sm:h-9 w-auto object-contain" />
+        </a>
+        <nav id="header-navbar-links" class="nav-links"></nav>
+      </div>
+      <div class="header-actions" id="header-user-actions"></div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <nav class="breadcrumb-nav">
+      <a href="tong-quan.html"><i class="bi bi-house-door"></i> Trang chủ</a>
+      <span>/</span>
+      <a href="tra-cuu-khoa-hoc.html">Khóa học đã đăng ký</a>
+      <span>/</span>
+      <span class="active">{{ vm.baiHocHienTai.tieuDe || 'Chưa chọn bài học' }}</span>
+    </nav>
+
+    <div ng-if="vm.danhSachDangKy.length === 0" style="background: white; padding: 3rem 1.5rem; border-radius: 14px; border: 1px solid var(--border); text-align: center;">
+      <i class="bi bi-journal-x" style="font-size: 2.5rem; color: var(--text-muted);"></i>
+      <p style="margin: 0.75rem 0 1.25rem 0; color: var(--text-muted);">Bạn chưa ghi danh khóa học nào.</p>
+      <a href="tra-cuu-khoa-hoc.html" class="btn btn-primary"><i class="bi bi-compass"></i> Khám phá khóa học</a>
+    </div>
+
+    <div class="player-layout" ng-if="vm.danhSachDangKy.length > 0">
+      <!-- Cột trái: Chỉ giữ lại Khung Video Player thực (đã xóa 3 tab Nội dung / Tài liệu / Thảo luận) -->
+      <div class="player-main">
+        <div style="background: #0f172a; border-radius: 14px; overflow: hidden; border: 1px solid #1e293b; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);">
+          <div style="aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(0.85rem, 2.5vw, 1.75rem); color: white; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; z-index: 2;">
+              <span style="font-size: 12px; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 6px;" ng-style="{'background': vm.dangPhat ? '#16a34a' : '#0284c7'}">
+                <i class="bi" ng-class="vm.dangPhat ? 'bi-play-fill' : 'bi-pause-fill'"></i>
+                {{ vm.dangPhat ? 'Đang phát video' : 'Đã tạm dừng' }}
+              </span>
+              <span style="font-family: monospace; font-size: 12px; color: #94a3b8;">
+                Đã xem: {{ vm.tinhPhanTramVideoBaiHienTai() }}%
+              </span>
+            </div>
+
+            <div style="text-align: center; z-index: 2; padding: 0.5rem;">
+              <div
+                style="width: clamp(52px, 8vw, 68px); height: clamp(52px, 8vw, 68px); border-radius: 50%; background: #0284c7; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; margin: 0 auto 0.75rem auto; cursor: pointer; box-shadow: 0 0 0 8px rgba(2, 132, 199, 0.25); transition: transform 0.2s;"
+                ng-click="vm.chuyenTrangThaiPhat()"
+                title="{{ vm.dangPhat ? 'Tạm dừng' : 'Phát video' }}"
+              >
+                <i class="bi" ng-class="vm.dangPhat ? 'bi-pause-fill' : 'bi-play-fill'"></i>
+              </div>
+              <h2 style="font-size: clamp(0.95rem, 2.2vw, 1.2rem); font-weight: 700; margin-bottom: 0.25rem; color: white;">
+                {{ vm.baiHocHienTai.tieuDe }}
+              </h2>
+              <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                Thời lượng bài học: {{ vm.dinhDangGiay(vm.tongGiayBaiHienTai()) }}
+              </p>
+            </div>
+
+            <div style="z-index: 2;">
+              <div style="height: 6px; background: rgba(255,255,255,0.2); border-radius: 9999px; overflow: hidden; margin-bottom: 0.45rem;">
+                <div style="height: 100%; background: #38bdf8; transition: width 0.25s;" ng-style="{'width': vm.tinhPhanTramVideoBaiHienTai() + '%'}"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #cbd5e1; font-family: monospace;">
+                <span>{{ vm.dinhDangGiay(vm.giayDaXemHienTai) }} / {{ vm.dinhDangGiay(vm.tongGiayBaiHienTai()) }}</span>
+                <span>{{ vm.dangPhat ? 'Đang ghi nhận thời gian thực xem...' : 'Nhấn Play để tiếp tục xem' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cột phải: Chọn khóa học, danh sách bài học tuần tự & nút thi cuối khóa -->
+      <div class="player-sidebar" style="background: white; padding: 1.15rem; border-radius: 14px; border: 1px solid var(--border);">
+        <div style="margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.85rem;">
+          <label style="font-weight: 700; font-size: 12px; color: var(--text-muted); margin-bottom: 0.4rem; display: block; text-transform: uppercase;">
+            Khóa học đang theo học ({{ vm.danhSachDangKy.length }})
+          </label>
+          <select
+            ng-model="vm.maKhoaHocHienTai"
+            ng-options="dk.maKhoaHoc as (dk.tenKhoaHoc + ' (' + (dk.tienDoPhanTram | number:0) + '%)') for dk in vm.danhSachDangKy"
+            ng-change="vm.chonKhoaHoc()"
+            style="width: 100%; font-size: 13.5px; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; outline: none; background: #f8fafc; font-weight: 600;"
+          ></select>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+          <span style="font-weight: 700; font-size: 13.5px; color: var(--text-main);">
+            Danh sách bài học ({{ vm.danhSachBaiHoc.length }} bài)
+          </span>
+          <span style="font-size: 11.5px; font-weight: 700; color: #16a34a; background: #dcfce7; padding: 0.18rem 0.55rem; border-radius: 6px;">
+            {{ vm.tienDoHienTai }}% hoàn thành
+          </span>
+        </div>
+
+        <div style="height: 6px; background: #e2e8f0; border-radius: 9999px; overflow: hidden; margin-bottom: 0.9rem;">
+          <div style="height: 100%; background: #16a34a; transition: width 0.3s;" ng-style="{'width': vm.tienDoHienTai + '%'}"></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+          <div
+            ng-repeat="b in vm.danhSachBaiHoc"
+            ng-click="vm.chonBaiHoc(b)"
+            style="padding: 0.65rem 0.8rem; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 13px; transition: all 0.15s;"
+            ng-style="{'background': b.maBaiGiang === vm.baiHocHienTai.maBaiGiang ? '#f0f9ff' : (b.duocMoKhoa === false ? '#f1f5f9' : 'white'), 'border-color': b.maBaiGiang === vm.baiHocHienTai.maBaiGiang ? '#0284c7' : 'var(--border)', 'cursor': b.duocMoKhoa === false ? 'not-allowed' : 'pointer', 'opacity': b.duocMoKhoa === false ? 0.72 : 1}"
+          >
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0;">
+              <i class="bi" ng-class="b.duocMoKhoa === false ? 'bi-lock-fill text-muted' : (b.daHoanThanh ? 'bi-check-circle-fill text-success' : 'bi-play-circle-fill text-primary')"></i>
+              <span style="font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">{{ b.tieuDe }}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0;">
+              <span ng-if="b.duocMoKhoa === false" style="background: #e2e8f0; color: #64748b; font-size: 10px; padding: 2px 6px; border-radius: 4px;">Khóa</span>
+              <small style="color: var(--text-muted); font-size: 11px;">{{ b.thoiLuong }}p</small>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.25rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.5rem;">
+          <button
+            type="button"
+            class="btn btn-primary"
+            ng-click="vm.hoanThanhBai()"
+            ng-disabled="!vm.baiHocHienTai || vm.baiHocHienTai.daHoanThanh"
+            style="width: 100%; background: #16a34a; padding: 0.6rem; justify-content: center;"
+          >
+            <i class="bi bi-check2-circle"></i>
+            {{ vm.baiHocHienTai.daHoanThanh ? 'Đã hoàn thành bài này' : 'Đánh dấu hoàn thành bài' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn"
+            ng-class="vm.tienDoHienTai >= 100 ? 'btn-primary' : 'btn-secondary'"
+            ng-disabled="vm.tienDoHienTai < 100 || !vm.maBaiKiemTraHienTai"
+            ng-click="vm.moBaiKiemTra()"
+            style="width: 100%; padding: 0.6rem; justify-content: center;"
+          >
+            <i class="bi" ng-class="vm.tienDoHienTai >= 100 ? 'bi-pencil-square' : 'bi-lock-fill'"></i>
+            {{ vm.tienDoHienTai >= 100 ? 'Làm bài kiểm tra cuối khóa' : 'Hoàn thành 100% bài học để thi' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../angular.min.js"></script>
+  <script src="../js/cau-hinh.js"></script>
+  <script src="../js/angular-app.js"></script>
+  <script src="../js/xac-thuc.js"></script>
+  <script src="../js/goi-api.js"></script>
+  <script src="../js/tien-ich.js"></script>
+  <script src="../js/dieu-huong.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      angular.module('lmsApp').controller('KhoaHocCuaToiController', ['ApiService', '$interval', '$scope', function (ApiService, $interval, $scope) {
+        var vm = this;
+        vm.danhSachDangKy = [];
+        vm.maKhoaHocHienTai = null;
+        vm.maDangKyHienTai = 0;
+        vm.maBaiKiemTraHienTai = 0;
+        vm.tienDoHienTai = 0;
+        vm.danhSachBaiHoc = [];
+        vm.baiHocHienTai = {};
+
+        vm.dangPhat = false;
+        vm.giayDaXemHienTai = 0;
+        var watchTimer = null;
+        var tickSinceSave = 0;
+
+        function layThamSoUrl(name) {
+          var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(window.location.href);
+          return m ? decodeURIComponent(m[1]) : null;
+        }
+
+        vm.dinhDangGiay = function (totalSec) {
+          var s = Math.max(0, Math.floor(totalSec || 0));
+          var m = Math.floor(s / 60);
+          var r = s % 60;
+          return ('0' + m).slice(-2) + ':' + ('0' + r).slice(-2);
+        };
+
+        vm.tongGiayBaiHienTai = function () {
+          return (vm.baiHocHienTai && vm.baiHocHienTai.thoiLuong ? vm.baiHocHienTai.thoiLuong : 1) * 60;
+        };
+
+        vm.tinhPhanTramVideoBaiHienTai = function () {
+          var total = vm.tongGiayBaiHienTai();
+          if (total <= 0) return 0;
+          return Math.min(100, Math.round((vm.giayDaXemHienTai / total) * 100));
+        };
+
+        function dungVideoVaLuu(saveToServer) {
+          if (watchTimer) {
+            $interval.cancel(watchTimer);
+            watchTimer = null;
+          }
+          vm.dangPhat = false;
+          if (saveToServer) {
+            luuThoiLuongXem();
+          }
+        }
+
+        function luuThoiLuongXem() {
+          if (!vm.maDangKyHienTai || !vm.baiHocHienTai || !vm.baiHocHienTai.maBaiGiang) return;
+          var sec = Math.floor(vm.giayDaXemHienTai || 0);
+          vm.baiHocHienTai.thoiLuongDaXemGiay = Math.max(vm.baiHocHienTai.thoiLuongDaXemGiay || 0, sec);
+          ApiService.capNhatThoiLuongXem({
+            maDangKy: vm.maDangKyHienTai,
+            maBaiGiang: vm.baiHocHienTai.maBaiGiang,
+            thoiLuongDaXemGiay: vm.baiHocHienTai.thoiLuongDaXemGiay
+          }).catch(function () {});
+        }
+
+        vm.chuyenTrangThaiPhat = function () {
+          if (!vm.baiHocHienTai || !vm.baiHocHienTai.maBaiGiang) return;
+          if (vm.dangPhat) {
+            dungVideoVaLuu(true);
+            return;
+          }
+          var total = vm.tongGiayBaiHienTai();
+          if (vm.giayDaXemHienTai >= total) {
+            vm.giayDaXemHienTai = total;
+            return;
+          }
+          vm.dangPhat = true;
+          tickSinceSave = 0;
+          watchTimer = $interval(function () {
+            if (!vm.dangPhat) return;
+            if (vm.giayDaXemHienTai < total) {
+              vm.giayDaXemHienTai++;
+              tickSinceSave++;
+              if (tickSinceSave >= 5) {
+                tickSinceSave = 0;
+                luuThoiLuongXem();
+              }
+            } else {
+              dungVideoVaLuu(true);
+            }
+          }, 1000);
+        };
+
+        $scope.$on('$destroy', function () {
+          dungVideoVaLuu(true);
+        });
+        window.addEventListener('beforeunload', function () {
+          if (vm.dangPhat) {
+            luuThoiLuongXem();
+          }
+        });
+
+        function napDanhSachKhoaHoc() {
+          var targetCourseId = Number(layThamSoUrl('maKhoaHoc') || 0);
+          ApiService.layKhoaHocCuaToiHV({ trang: 1, kichThuocTrang: 200 })
+            .then(function (res) {
+              var payload = res.data && res.data.data ? res.data.data : null;
+              var items = payload && Array.isArray(payload.items) ? payload.items : [];
+              vm.danhSachDangKy = items;
+              if (items.length === 0) return;
+
+              var current = (targetCourseId > 0)
+                ? (items.find(function (d) { return Number(d.maKhoaHoc) === targetCourseId; }) || items[0])
+                : items[0];
+
+              vm.maKhoaHocHienTai = Number(current.maKhoaHoc);
+              vm.maDangKyHienTai = Number(current.maDangKy);
+              vm.tienDoHienTai = Math.round(current.tienDoPhanTram || 0);
+              vm.napChiTietKhoaHoc(vm.maKhoaHocHienTai, vm.maDangKyHienTai);
+            })
+            .catch(function (err) {
+              var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Không thể tải danh sách khóa học đã đăng ký.';
+              TienIch.thongBao(msg, 'nguy-hiem');
+            });
+        }
+
+        vm.napChiTietKhoaHoc = function (maKh, maDk, keepLessonId) {
+          dungVideoVaLuu(false);
+          ApiService.layBaiGiangTheoKhoaHoc(maKh, maDk)
+            .then(function (res) {
+              var list = (res.data && Array.isArray(res.data.data)) ? res.data.data : [];
+              vm.danhSachBaiHoc = list;
+              if (list.length > 0) {
+                var target = keepLessonId
+                  ? (list.find(function (x) { return x.maBaiGiang === keepLessonId; }) || list[0])
+                  : list[0];
+                vm.baiHocHienTai = target;
+                vm.giayDaXemHienTai = target.thoiLuongDaXemGiay || 0;
+              } else {
+                vm.baiHocHienTai = {};
+                vm.giayDaXemHienTai = 0;
+              }
+            });
+
+          ApiService.layBaiTestTheoKhoaHocHV(maKh)
+            .then(function (res) {
+              var tests = (res.data && Array.isArray(res.data.data)) ? res.data.data : [];
+              vm.maBaiKiemTraHienTai = tests.length > 0 ? tests[0].maBaiKiemTra : 0;
+            })
+            .catch(function () {
+              vm.maBaiKiemTraHienTai = 0;
+            });
+        };
+
+        vm.chonKhoaHoc = function () {
+          dungVideoVaLuu(true);
+          var sel = vm.danhSachDangKy.find(function (d) { return Number(d.maKhoaHoc) === Number(vm.maKhoaHocHienTai); });
+          if (sel) {
+            vm.maDangKyHienTai = Number(sel.maDangKy);
+            vm.tienDoHienTai = Math.round(sel.tienDoPhanTram || 0);
+            vm.napChiTietKhoaHoc(sel.maKhoaHoc, sel.maDangKy);
+          }
+        };
+
+        vm.chonBaiHoc = function (b) {
+          if (b.duocMoKhoa === false) {
+            TienIch.thongBao('Vui lòng đánh dấu hoàn thành bài học đứng trước để mở khóa bài này.', 'canh-bao');
+            return;
+          }
+          dungVideoVaLuu(true);
+          vm.baiHocHienTai = b;
+          vm.giayDaXemHienTai = b.thoiLuongDaXemGiay || 0;
+        };
+
+        vm.hoanThanhBai = function () {
+          if (!vm.baiHocHienTai || !vm.baiHocHienTai.maBaiGiang) return;
+          // Lưu thời lượng thực xem hiện tại trước (KHÔNG ép full thời lượng)
+          luuThoiLuongXem();
+          var currentLessonId = vm.baiHocHienTai.maBaiGiang;
+          ApiService.hoanThanhBaiGiangTuanTu({
+            maDangKy: vm.maDangKyHienTai,
+            maBaiGiang: currentLessonId
+          })
+          .then(function (res) {
+            var updated = res.data && res.data.data ? res.data.data : null;
+            if (updated) {
+              vm.tienDoHienTai = Math.round(updated.tienDoPhanTram || 0);
+              var dk = vm.danhSachDangKy.find(function (d) { return Number(d.maDangKy) === Number(vm.maDangKyHienTai); });
+              if (dk) dk.tienDoPhanTram = updated.tienDoPhanTram;
+            }
+            TienIch.thongBao('Đã đánh dấu hoàn thành bài học (thời lượng xem video thực tế được giữ nguyên).', 'thanh-cong');
+            vm.napChiTietKhoaHoc(vm.maKhoaHocHienTai, vm.maDangKyHienTai, currentLessonId);
+          })
+          .catch(function (err) {
+            var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Chưa thể cập nhật tiến độ.';
+            TienIch.thongBao(msg, 'nguy-hiem');
+          });
+        };
+
+        vm.moBaiKiemTra = function () {
+          if (vm.tienDoHienTai < 100 || !vm.maBaiKiemTraHienTai) {
+            TienIch.thongBao('Bạn cần hoàn thành 100% bài học để mở khóa bài kiểm tra cuối khóa.', 'canh-bao');
+            return;
+          }
+          dungVideoVaLuu(true);
+          window.location.href = 'lam-bai-test.html?maKhoaHoc=' + vm.maKhoaHocHienTai
+            + '&maDangKy=' + vm.maDangKyHienTai
+            + '&maBaiKiemTra=' + vm.maBaiKiemTraHienTai;
+        };
+
+        napDanhSachKhoaHoc();
+      }]);
+    })();
+  </script>
+</body>
+</html>

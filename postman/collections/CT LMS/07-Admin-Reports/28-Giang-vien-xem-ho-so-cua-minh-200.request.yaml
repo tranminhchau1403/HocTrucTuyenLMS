@@ -1,0 +1,23 @@
+$kind: http-request
+name: 'Giảng viên: xem hồ sơ của mình → 200'
+method: GET
+url: '{{baseUrl}}/gateway/GiangVien/HoSo/Lay'
+order: 28000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{teacher_token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+        pm.expect(j.data.quyenHan).to.eql('Giảng viên');
+      });
+    language: text/javascript

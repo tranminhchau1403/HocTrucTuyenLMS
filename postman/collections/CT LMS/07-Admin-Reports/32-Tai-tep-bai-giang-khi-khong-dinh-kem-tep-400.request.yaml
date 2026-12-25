@@ -1,0 +1,27 @@
+$kind: http-request
+name: 'Tải tệp bài giảng khi không đính kèm tệp → 400'
+method: POST
+url: '{{baseUrl}}/gateway/GiangVien/BaiGiang/TaiLenTep'
+order: 32000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{teacher_token}}'
+body:
+  type: formdata
+  content:
+    - key: file
+      type: text
+      value: 'không phải tệp'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 400', () => pm.response.to.have.status(400));
+      pm.test("Body lỗi theo chuẩn ApiResponse / RFC 7807 (400)", () => {
+        const j = pm.response.json();
+        if ('success' in j) pm.expect(j.success, 'success').to.eql(false);
+        pm.expect(j.statusCode || j.status, 'statusCode/status').to.eql(400);
+        pm.expect(j.message || j.detail || j.title, 'message/detail').to.be.a('string').and.not.empty;
+      });
+    language: text/javascript

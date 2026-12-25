@@ -1,0 +1,35 @@
+name: CT LMS CI/CD Pipeline (.NET 8 SOA & Microservices)
+
+on:
+  push:
+    branches: [ "main", "master", "develop" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-test:
+    name: Build, Test & Coverage Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore NuGet Dependencies
+        run: dotnet restore BTL_QuanLyHocTrucTuyen/BTL_QuanLyHocTrucTuyen.sln
+
+      - name: Build Solution (Release Mode)
+        run: dotnet build BTL_QuanLyHocTrucTuyen/BTL_QuanLyHocTrucTuyen.sln --configuration Release --no-restore
+
+      - name: Run Unit & Integration Tests with Code Coverage
+        run: |
+          dotnet test BTL_QuanLyHocTrucTuyen/BTL_QuanLyHocTrucTuyen.sln \
+            --configuration Release \
+            --no-build \
+            --verbosity normal \
+            --collect:"XPlat Code Coverage"

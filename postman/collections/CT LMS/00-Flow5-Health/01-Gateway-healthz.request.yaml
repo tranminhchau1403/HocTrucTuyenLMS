@@ -1,0 +1,11 @@
+$kind: http-request
+name: 'Gateway - /healthz'
+method: GET
+url: '{{baseUrl}}/healthz'
+order: 1000
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Body = Healthy', () => pm.expect(pm.response.text()).to.eql('Healthy'));
+    language: text/javascript

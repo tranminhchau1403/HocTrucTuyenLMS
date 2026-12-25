@@ -1,0 +1,11 @@
+$kind: http-request
+name: 'API_GiangVien - /healthz (tổng quát)'
+method: GET
+url: '{{teacherServiceUrl}}/healthz'
+order: 8000
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Body = Healthy (không Degraded/Unhealthy)', () => pm.expect(pm.response.text()).to.eql('Healthy'));
+    language: text/javascript

@@ -1,0 +1,21 @@
+$kind: http-request
+name: 'Lấy hồ sơ với token rác → 401'
+method: GET
+url: '{{baseUrl}}/gateway/XacThuc/LayThongTin'
+order: 10000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: 'abc.def.ghi'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 401', () => pm.response.to.have.status(401));
+      pm.test("Body lỗi theo chuẩn ApiResponse / RFC 7807 (401)", () => {
+        const j = pm.response.json();
+        if ('success' in j) pm.expect(j.success, 'success').to.eql(false);
+        pm.expect(j.statusCode || j.status, 'statusCode/status').to.eql(401);
+        pm.expect(j.message || j.detail || j.title, 'message/detail').to.be.a('string').and.not.empty;
+      });
+    language: text/javascript

@@ -1,0 +1,39 @@
+$kind: http-request
+name: 'Giảng viên tạo khóa học ở trạng thái Bản nháp → 200'
+method: POST
+url: '{{baseUrl}}/gateway/GiangVien/KhoaHoc/TaoKhoaHoc'
+order: 2000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{teacher_token}}'
+body:
+  type: json
+  content: |-
+    {
+      "maDanhMuc": {{categoryId}},
+      "tenKhoaHoc": "[PM] Khóa học kiểm thử {{runId}}",
+      "moTa": "Khóa học do Postman tạo để kiểm thử luồng duyệt",
+      "gia": 0,
+      "trangThai": true,
+      "trangThaiDuyet": "Bản nháp",
+      "yeuCauHoanThanhBaiGiang": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+        pm.expect(j.data.maKhoaHoc).to.be.a('number');
+        pm.environment.set('courseId', j.data.maKhoaHoc);
+      });
+    language: text/javascript

@@ -1,0 +1,42 @@
+$kind: http-request
+name: 'Bắt đầu thi: server cấp phiên, đồng hồ server, câu hỏi đã trộn & ẨN đáp án → 200'
+method: POST
+url: '{{baseUrl}}/gateway/SinhVien/BaiKiemTra/BatDau/{{quizId}}?maDangKy={{enrollmentId}}'
+order: 4000
+queryParams:
+  - key: maDangKy
+    value: '{{enrollmentId}}'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{student_token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+        const d = j.data;
+        pm.expect(d.maPhien).to.be.a('number');
+        pm.expect(d.soGiayConLai, 'đồng hồ server').to.be.within(1, 15 * 60);
+        pm.expect(new Date(d.thoiGianHetHan).getTime(), 'hết hạn trong tương lai').to.be.above(Date.now() - 24*3600*1000);
+        pm.expect(d.danhSachCauHoi).to.be.an('array').with.lengthOf(1);
+        const q = d.danhSachCauHoi[0];
+        pm.expect(q.danhSachLuaChon).to.have.lengthOf(2);
+        const correct = q.danhSachLuaChon.find(o => o.noiDung === 'Đáp án đúng');
+        pm.expect(correct, 'tìm được lựa chọn đúng theo nội dung').to.be.an('object');
+        pm.environment.set('sessionId', d.maPhien);
+        pm.environment.set('questionId', q.maCauHoi);
+        pm.environment.set('correctOptionId', correct.maLuaChon);
+      });
+      pm.test('KHÔNG lộ đáp án đúng/giải thích cho học viên', () => {
+        const raw = pm.response.text();
+        pm.expect(raw).to.not.include('laDapAnDung');
+        pm.expect(raw).to.not.include('giaiThich');
+      });
+    language: text/javascript

@@ -1,0 +1,33 @@
+$kind: http-request
+name: 'Thêm bài giảng vào khóa học không tồn tại → 404'
+method: POST
+url: '{{baseUrl}}/gateway/GiangVien/BaiGiang/Them'
+order: 14000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{teacher_token}}'
+body:
+  type: json
+  content: |-
+    {
+      "maKhoaHoc": 999999999,
+      "soThuTu": 1,
+      "tieuDe": "x",
+      "url": "https://example.com/x"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 404', () => pm.response.to.have.status(404));
+      pm.test("Body lỗi theo chuẩn ApiResponse / RFC 7807 (404)", () => {
+        const j = pm.response.json();
+        if ('success' in j) pm.expect(j.success, 'success').to.eql(false);
+        pm.expect(j.statusCode || j.status, 'statusCode/status').to.eql(404);
+        pm.expect(j.message || j.detail || j.title, 'message/detail').to.be.a('string').and.not.empty;
+      });
+    language: text/javascript

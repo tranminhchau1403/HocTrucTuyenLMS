@@ -1,0 +1,37 @@
+$kind: http-request
+name: 'Giảng viên gửi thông báo cho học viên (đẩy email vào hàng đợi nền) → 200'
+method: POST
+url: '{{baseUrl}}/gateway/ThongBao/Gui'
+order: 1000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{teacher_token}}'
+body:
+  type: json
+  content: |-
+    {
+      "maNguoiDung": {{student_user_id}},
+      "tieuDe": "[PM] Nhắc hạn nộp bài {{runId}}",
+      "noiDung": "Vui lòng hoàn thành bài kiểm tra trước hạn.",
+      "loaiThongBao": "Hệ thống"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+        pm.expect(j.data.maThongBao).to.be.a('number');
+        pm.environment.set('notificationId', j.data.maThongBao);
+      });
+      pm.test('Phản hồi nhanh (email gửi bất đồng bộ, không chặn request)', () => pm.expect(pm.response.responseTime).to.be.below(2000));
+    language: text/javascript

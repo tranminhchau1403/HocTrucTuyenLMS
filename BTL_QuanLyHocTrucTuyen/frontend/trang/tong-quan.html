@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi" ng-app="lmsApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tổng quan bảng điều khiển - CT LMS</title>
+  <link rel="icon" type="image/svg+xml" href="../img/ct-lms-logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../css/chung.css" />
+  <link rel="stylesheet" href="../css/giao-dien.css" />
+</head>
+<body ng-controller="TongQuanController as vm">
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <a href="tong-quan.html" class="header-brand" title="CT LMS">
+          <img src="../img/ct-lms-logo.svg" alt="CT LMS Logo" />
+        </a>
+        <nav id="header-navbar-links" class="nav-links"></nav>
+      </div>
+      <div class="header-actions" id="header-user-actions"></div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Banner chào mừng -->
+    <div style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; padding: clamp(1.25rem, 3vw, 1.75rem); margin-bottom: 1.5rem; border-radius: 14px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.2);">
+      <h2 style="font-size: clamp(1.15rem, 2.2vw, 1.45rem); font-weight: 700; margin-bottom: 0.35rem; color: white;">
+        Xin chào, {{ vm.nguoiDung.hoTen || vm.nguoiDung.tenDangNhap }}!
+      </h2>
+      <p style="opacity: 0.92; margin: 0; font-size: clamp(0.82rem, 1.4vw, 0.92rem);">
+        Hệ thống quản lý học trực tuyến CT LMS — Vai trò: {{ vm.tenVaiTro }}.
+      </p>
+    </div>
+
+    <!-- KPI riêng cho ADMIN: 4 chỉ số quản trị sạch (không có Doanh thu & Chứng chỉ) -->
+    <div class="kpi-grid" style="margin-bottom: 1.5rem;" ng-if="vm.vaiTro === 'Admin'">
+      <div class="the" style="padding: 1.25rem; display: flex; align-items: center; gap: 1rem; border-radius: 12px; border: 1px solid var(--border); background: white;">
+        <div style="width: 46px; height: 46px; border-radius: 10px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">Tổng người dùng</div>
+          <div style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">{{ vm.thongKeAdmin.tongNguoiDung }}</div>
+        </div>
+      </div>
+
+      <div class="the" style="padding: 1.25rem; display: flex; align-items: center; gap: 1rem; border-radius: 12px; border: 1px solid var(--border); background: white;">
+        <div style="width: 46px; height: 46px; border-radius: 10px; background: #ede9fe; color: #7c3aed; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
+          <i class="bi bi-person-workspace"></i>
+        </div>
+        <div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">Tổng giảng viên</div>
+          <div style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">{{ vm.thongKeAdmin.tongGiangVien }}</div>
+        </div>
+      </div>
+
+      <div class="the" style="padding: 1.25rem; display: flex; align-items: center; gap: 1rem; border-radius: 12px; border: 1px solid var(--border); background: white;">
+        <div style="width: 46px; height: 46px; border-radius: 10px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
+          <i class="bi bi-mortarboard-fill"></i>
+        </div>
+        <div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">Tổng học viên</div>
+          <div style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">{{ vm.thongKeAdmin.tongHocVien }}</div>
+        </div>
+      </div>
+
+      <div class="the" style="padding: 1.25rem; display: flex; align-items: center; gap: 1rem; border-radius: 12px; border: 1px solid var(--border); background: white;">
+        <div style="width: 46px; height: 46px; border-radius: 10px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">Khóa học chờ duyệt</div>
+          <div style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">{{ vm.thongKeAdmin.soKhoaHocChoDuyet }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI riêng cho GIẢNG VIÊN: đúng 3 chỉ số thực tế theo khóa học của giảng viên đó -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;" ng-if="vm.vaiTro === 'Giảng viên'">
+      <div class="the" style="padding: 1.25rem; display: flex; align-items: center; gap: 1rem; border-radius: 12px; border: 1px solid var(--border); background: white;">
+        <div style="width: 46px; height: 46px; border-radius: 10px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
+          <i class="bi bi-patch-check-fill"></i>
+        </div>
+        <div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">Số khóa học đã được phê duyệt</div>
+          <div style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">{{ vm.thongKeGV.soKhoaHocDaDuyet }}</div>
+        </div>
+      </div>
+
+      <div class="the" style="padding: 1.25rem; display: flex; align-items: center; gap: 1rem; border-radius: 12px; border: 1px solid var(--border); background: white;">
+        <div style="width: 46px; height: 46px; border-radius: 10px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">Lượt đăng ký khóa học</div>
+          <div style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">{{ vm.thongKeGV.tongLuotDangKy }}</div>
+        </div>
+      </div>
+
+      <div class="the" style="padding: 1.25rem; display: flex; align-items: center; gap: 1rem; border-radius: 12px; border: 1px solid var(--border); background: white;">
+        <div style="width: 46px; height: 46px; border-radius: 10px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+        <div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">Số học viên đã hoàn thành khóa học</div>
+          <div style="font-size: 1.45rem; font-weight: 700; color: var(--text-main);">{{ vm.thongKeGV.soHocVienHoanThanh }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chức năng nhanh theo vai trò -->
+    <div class="the" style="padding: clamp(1rem, 2.5vw, 1.5rem); border-radius: 12px; border: 1px solid var(--border); background: white;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main);">
+        <i class="bi bi-lightning-charge text-warning"></i> Chức năng nhanh dành cho {{ vm.tenVaiTro }}
+      </h3>
+
+      <!-- Học viên -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;" ng-if="vm.vaiTro === 'Học viên'">
+        <a href="tra-cuu-khoa-hoc.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-search" style="font-size: 1.4rem; color: #0284c7; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Khám phá khóa học</strong>
+            <small style="color: var(--text-muted);">Tìm kiếm &amp; ghi danh khóa học mới</small>
+          </div>
+        </a>
+        <a href="khoa-hoc-cua-toi.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-play-circle" style="font-size: 1.4rem; color: #16a34a; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Khóa học đã đăng ký</strong>
+            <small style="color: var(--text-muted);">Xem video bài giảng &amp; thi cuối khóa</small>
+          </div>
+        </a>
+        <a href="ket-qua-hoc-tap.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-clipboard2-check" style="font-size: 1.4rem; color: #7c3aed; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Kết quả học tập</strong>
+            <small style="color: var(--text-muted);">Điểm video, kiểm tra &amp; trạng thái hoàn thành</small>
+          </div>
+        </a>
+      </div>
+
+      <!-- Giảng viên -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;" ng-if="vm.vaiTro === 'Giảng viên'">
+        <a href="quan-ly-khoa-hoc.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-journal-bookmark" style="font-size: 1.4rem; color: #0284c7; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Khóa học của tôi</strong>
+            <small style="color: var(--text-muted);">Tạo, chỉnh sửa &amp; gửi duyệt khóa học</small>
+          </div>
+        </a>
+        <a href="tra-cuu-khoa-hoc.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-compass" style="font-size: 1.4rem; color: #16a34a; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Khám phá khóa học</strong>
+            <small style="color: var(--text-muted);">Xem danh sách khóa học đã xuất bản</small>
+          </div>
+        </a>
+        <a href="thong-bao.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-bell" style="font-size: 1.4rem; color: #d97706; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Thông báo</strong>
+            <small style="color: var(--text-muted);">Theo dõi trạng thái phê duyệt khóa học</small>
+          </div>
+        </a>
+      </div>
+
+      <!-- Admin -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;" ng-if="vm.vaiTro === 'Admin'">
+        <a href="quan-ly-khoa-hoc.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-journal-check" style="font-size: 1.4rem; color: #0284c7; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Quản lý &amp; duyệt khóa học</strong>
+            <small style="color: var(--text-muted);">Phê duyệt hoặc từ chối khóa học mới</small>
+          </div>
+        </a>
+        <a href="quan-ly-danh-muc.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-folder" style="font-size: 1.4rem; color: #16a34a; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Danh mục khóa học</strong>
+            <small style="color: var(--text-muted);">Thêm, sửa, xóa danh mục đào tạo</small>
+          </div>
+        </a>
+        <a href="quan-ly-tai-khoan.html" class="the" style="padding: 1rem 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border); border-radius: 10px;">
+          <i class="bi bi-people" style="font-size: 1.4rem; color: #7c3aed; flex-shrink: 0;"></i>
+          <div>
+            <strong style="color: var(--text-main); display: block; font-size: 0.9rem;">Quản lý tài khoản</strong>
+            <small style="color: var(--text-muted);">Khóa, mở khóa &amp; phân quyền người dùng</small>
+          </div>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script src="../angular.min.js"></script>
+  <script src="../js/cau-hinh.js"></script>
+  <script src="../js/angular-app.js"></script>
+  <script src="../js/xac-thuc.js"></script>
+  <script src="../js/goi-api.js"></script>
+  <script src="../js/tien-ich.js"></script>
+  <script src="../js/dieu-huong.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      angular.module('lmsApp').controller('TongQuanController', ['ApiService', function (ApiService) {
+        var vm = this;
+        vm.nguoiDung = XacThuc.layNguoiDung() || {};
+        vm.vaiTro = vm.nguoiDung.quyenHan || 'Học viên';
+        vm.tenVaiTro = TEN_VAI_TRO[vm.vaiTro] || vm.vaiTro;
+
+        vm.thongKeAdmin = { tongNguoiDung: 0, tongGiangVien: 0, tongHocVien: 0, soKhoaHocChoDuyet: 0 };
+        vm.thongKeGV = { soKhoaHocDaDuyet: 0, tongLuotDangKy: 0, soHocVienHoanThanh: 0 };
+
+        vm.taiDuLieu = function () {
+          if (vm.vaiTro === 'Admin') {
+            ApiService.layBaoCaoTongQuan().then(function (res) {
+              if (res.data && res.data.success && res.data.data) {
+                vm.thongKeAdmin = res.data.data;
+              }
+            }).catch(function () {
+              TienIch.thongBao('Không thể tải thống kê quản trị.', 'canh-bao');
+            });
+          } else if (vm.vaiTro === 'Giảng viên') {
+            ApiService.layThongKeGiangVien().then(function (res) {
+              if (res.data && res.data.success && res.data.data) {
+                vm.thongKeGV = res.data.data;
+              }
+            }).catch(function () {
+              TienIch.thongBao('Không thể tải thống kê giảng viên.', 'canh-bao');
+            });
+          }
+        };
+
+        vm.taiDuLieu();
+      }]);
+    })();
+  </script>
+</body>
+</html>

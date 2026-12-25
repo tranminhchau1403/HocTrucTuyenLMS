@@ -1,0 +1,11 @@
+**/.git
+**/.github
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/Logs
+**/TestResults
+*.user
+*.suo
+Giáo trình.pdf

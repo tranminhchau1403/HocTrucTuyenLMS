@@ -1,0 +1,21 @@
+$kind: http-request
+name: 'Ghi danh lần 2 cùng khóa học → 409'
+method: POST
+url: '{{baseUrl}}/gateway/SinhVien/DangKyKhoaHoc/GhiDanh/{{courseId}}'
+order: 2000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{student_token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 409', () => pm.response.to.have.status(409));
+      pm.test("Body lỗi theo chuẩn ApiResponse / RFC 7807 (409)", () => {
+        const j = pm.response.json();
+        if ('success' in j) pm.expect(j.success, 'success').to.eql(false);
+        pm.expect(j.statusCode || j.status, 'statusCode/status').to.eql(409);
+        pm.expect(j.message || j.detail || j.title, 'message/detail').to.be.a('string').and.not.empty;
+      });
+    language: text/javascript

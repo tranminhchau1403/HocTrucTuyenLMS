@@ -1,0 +1,32 @@
+$kind: http-request
+name: 'Tạo khóa học khi thiếu token → 401'
+method: POST
+url: '{{baseUrl}}/gateway/GiangVien/KhoaHoc/TaoKhoaHoc'
+order: 6000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "maDanhMuc": {{categoryId}},
+      "tenKhoaHoc": "[PM] Khóa học kiểm thử {{runId}}",
+      "moTa": "Khóa học do Postman tạo để kiểm thử luồng duyệt",
+      "gia": 0,
+      "trangThai": true,
+      "trangThaiDuyet": "Bản nháp",
+      "yeuCauHoanThanhBaiGiang": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 401', () => pm.response.to.have.status(401));
+      pm.test('Body rỗng (Ocelot chặn) hoặc ApiResponse lỗi', () => {
+        const t = pm.response.text();
+        if (t && t.trim().startsWith('{')) {
+          const j = pm.response.json();
+          pm.expect(j.statusCode || j.status).to.eql(401);
+        }
+      });
+    language: text/javascript

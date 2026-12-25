@@ -1,0 +1,17 @@
+$kind: http-request
+name: '401: Admin API không có token (Gateway chặn)'
+method: GET
+url: '{{baseUrl}}/gateway/BaoCao/TongQuan'
+order: 20000
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 401', () => pm.response.to.have.status(401));
+      pm.test('Body rỗng (Ocelot chặn) hoặc ApiResponse lỗi', () => {
+        const t = pm.response.text();
+        if (t && t.trim().startsWith('{')) {
+          const j = pm.response.json();
+          pm.expect(j.statusCode || j.status).to.eql(401);
+        }
+      });
+    language: text/javascript

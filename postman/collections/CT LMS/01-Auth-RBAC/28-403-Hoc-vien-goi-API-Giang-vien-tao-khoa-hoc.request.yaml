@@ -1,0 +1,32 @@
+$kind: http-request
+name: '403: Học viên gọi API Giảng viên (tạo khóa học)'
+method: POST
+url: '{{baseUrl}}/gateway/GiangVien/KhoaHoc/TaoKhoaHoc'
+order: 28000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{student_token}}'
+body:
+  type: json
+  content: |-
+    {
+      "maDanhMuc": 1,
+      "tenKhoaHoc": "Không được phép",
+      "gia": 0
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 403', () => pm.response.to.have.status(403));
+      pm.test("Body lỗi theo chuẩn ApiResponse / RFC 7807 (403)", () => {
+        const j = pm.response.json();
+        if ('success' in j) pm.expect(j.success, 'success').to.eql(false);
+        pm.expect(j.statusCode || j.status, 'statusCode/status').to.eql(403);
+        pm.expect(j.message || j.detail || j.title, 'message/detail').to.be.a('string').and.not.empty;
+      });
+    language: text/javascript

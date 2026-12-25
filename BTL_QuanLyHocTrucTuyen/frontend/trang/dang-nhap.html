@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi" ng-app="lmsApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập - Hệ thống quản lý học trực tuyến CT LMS</title>
+  <link rel="icon" type="image/svg+xml" href="../img/ct-lms-logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../css/chung.css" />
+  <link rel="stylesheet" href="../css/giao-dien.css" />
+</head>
+<body ng-controller="DangNhapController as vm" style="min-height: 100vh; display: flex; flex-direction: column; background: #f8fafc; margin: 0; padding: 0;">
+
+  <main style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem; background: radial-gradient(circle at 50% 15%, rgba(2, 132, 199, 0.08) 0%, transparent 65%);">
+    <div class="login-card">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <img src="../img/ct-lms-logo.svg" alt="CT LMS Logo" style="display: block; margin: 0 auto 0.5rem auto; height: 48px; width: auto; object-fit: contain;" />
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">
+          Hệ thống đào tạo &amp; quản lý học trực tuyến
+        </p>
+      </div>
+
+      <div ng-if="vm.thongBaoLoi" style="padding: 0.65rem 0.85rem; border-radius: 8px; background: #fee2e2; color: #b91c1c; font-size: 0.825rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; border: 1px solid #fca5a5;">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>{{ vm.thongBaoLoi }}</span>
+      </div>
+
+      <form ng-submit="vm.xuLyDangNhap()">
+        <div style="margin-bottom: 1rem;">
+          <label style="font-weight: 600; font-size: 0.825rem; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+            Tên đăng nhập
+          </label>
+          <div style="position: relative;">
+            <input
+              type="text"
+              id="tenDangNhap"
+              name="username"
+              autocomplete="off"
+              ng-model="vm.form.tenDangNhap"
+              ng-focus="vm.hienGoiY = true"
+              ng-blur="vm.anGoiY()"
+              required
+              style="width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem 0.65rem 2.25rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; background: #fff;"
+            />
+            <i class="bi bi-person" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1rem;"></i>
+            <div
+              ng-if="vm.hienGoiY && vm.goiYLoc().length > 0"
+              style="position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.1); z-index: 50; max-height: 200px; overflow-y: auto;"
+            >
+              <div
+                ng-repeat="u in vm.goiYLoc() track by u"
+                ng-mousedown="vm.chonGoiY(u, $event)"
+                style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; cursor: pointer; font-size: 0.88rem; color: var(--text-main); border-bottom: 1px solid #f1f5f9;"
+                onmouseenter="this.style.background='#f8fafc'"
+                onmouseleave="this.style.background='transparent'"
+              >
+                <span style="display: flex; align-items: center; gap: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <i class="bi bi-clock-history" style="color: #94a3b8; font-size: 0.82rem;"></i>
+                  <span>{{ u }}</span>
+                </span>
+                <button
+                  type="button"
+                  title="Xóa gợi ý này"
+                  ng-mousedown="vm.xoaGoiY(u, $event)"
+                  style="border: none; background: transparent; color: #94a3b8; cursor: pointer; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.95rem; line-height: 1;"
+                  onmouseenter="this.style.color='#ef4444'; this.style.background='#fee2e2'"
+                  onmouseleave="this.style.color='#94a3b8'; this.style.background='transparent'"
+                >
+                  &times;
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <label style="font-weight: 600; font-size: 0.825rem; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+            Mật khẩu
+          </label>
+          <div style="position: relative;">
+            <input
+              type="password"
+              id="matKhau"
+              autocomplete="off"
+              ng-model="vm.form.matKhau"
+              required
+              style="width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem 0.65rem 2.25rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; background: #fff;"
+            />
+            <i class="bi bi-lock" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1rem;"></i>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          style="width: 100%; padding: 0.75rem; font-size: 0.925rem; font-weight: 700; border-radius: 8px;"
+          ng-disabled="vm.dangXuLy"
+        >
+          <span ng-if="!vm.dangXuLy"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập hệ thống</span>
+          <span ng-if="vm.dangXuLy"><i class="bi bi-arrow-repeat"></i> Đang xác thực...</span>
+        </button>
+      </form>
+
+      <!-- Đăng ký tài khoản + Nút Refresh for test -->
+      <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          ng-click="vm.moModalDangKy()"
+          style="font-size: 11.5px; padding: 0.35rem 0.7rem; color: #0284c7; border-color: #bae6fd; background: #f0f9ff;"
+        >
+          <i class="bi bi-person-plus"></i> Đăng ký tài khoản
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          ng-click="vm.moModalReset()"
+          title="Khôi phục toàn bộ dữ liệu mẫu chuẩn để kiểm thử"
+          style="font-size: 11px; padding: 0.32rem 0.6rem; color: #b45309; border-color: #fde68a; background: #fffbeb;"
+        >
+          <i class="bi bi-arrow-counterclockwise"></i> Refresh for test
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Đăng ký tài khoản -->
+  <div ng-if="vm.hienModalDangKy" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem;">
+    <div style="max-width: 420px; width: 100%; background: white; border-radius: 14px; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);">
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin: 0 0 1rem 0;">
+        <i class="bi bi-person-plus text-primary"></i> Đăng ký tài khoản
+      </h3>
+      <div ng-if="vm.loiDangKy" style="padding: 0.55rem 0.75rem; border-radius: 8px; background: #fee2e2; color: #b91c1c; font-size: 0.8rem; margin-bottom: 0.85rem; border: 1px solid #fca5a5;">
+        {{ vm.loiDangKy }}
+      </div>
+      <form ng-submit="vm.xuLyDangKy()">
+        <div style="margin-bottom: 0.8rem;">
+          <label style="font-weight: 600; font-size: 0.8rem; display: block; margin-bottom: 0.25rem;">Tên đăng nhập</label>
+          <input type="text" ng-model="vm.formDangKy.tenDangNhap" required style="width: 100%; box-sizing: border-box; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem;" />
+        </div>
+        <div style="margin-bottom: 0.8rem;">
+          <label style="font-weight: 600; font-size: 0.8rem; display: block; margin-bottom: 0.25rem;">Mật khẩu</label>
+          <input type="password" autocomplete="off" ng-model="vm.formDangKy.matKhau" required style="width: 100%; box-sizing: border-box; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem;" />
+        </div>
+        <div style="margin-bottom: 0.8rem;">
+          <label style="font-weight: 600; font-size: 0.8rem; display: block; margin-bottom: 0.25rem;">Số điện thoại</label>
+          <input type="tel" ng-model="vm.formDangKy.soDienThoai" required style="width: 100%; box-sizing: border-box; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem;" />
+        </div>
+        <div style="margin-bottom: 0.85rem;">
+          <label style="font-weight: 600; font-size: 0.8rem; display: block; margin-bottom: 0.25rem;">Vai trò</label>
+          <select ng-model="vm.formDangKy.quyenHan" style="width: 100%; box-sizing: border-box; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; background: #fff;">
+            <option value="Học viên">Học viên</option>
+            <option value="Giảng viên">Giảng viên</option>
+          </select>
+          <p ng-if="vm.formDangKy.quyenHan === 'Giảng viên'" style="font-size: 0.75rem; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 0.4rem 0.6rem; margin: 0.45rem 0 0 0;">
+            Tài khoản giảng viên sẽ tạm thời có quyền Học viên cho đến khi Admin bấm xác minh.
+          </p>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary" ng-click="vm.hienModalDangKy = false" ng-disabled="vm.dangDangKy">Hủy</button>
+          <button type="submit" class="btn btn-primary" ng-disabled="vm.dangDangKy">
+            <span ng-if="!vm.dangDangKy">Đăng ký</span>
+            <span ng-if="vm.dangDangKy">Đang xử lý...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal xác nhận Refresh for test -->
+  <div ng-if="vm.hienModalReset" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem;">
+    <div style="max-width: 420px; width: 100%; background: white; border-radius: 14px; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);">
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.5rem 0;">
+        <i class="bi bi-exclamation-triangle text-warning"></i> Xác nhận khôi phục dữ liệu mẫu
+      </h3>
+      <p style="font-size: 0.875rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 1.25rem 0;">
+        Thao tác này sẽ đưa toàn bộ cơ sở dữ liệu (khóa học, danh mục, tiến độ xem video, điểm thi...) về trạng thái mẫu chuẩn ban đầu và dọn sạch bộ nhớ trình duyệt.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <button type="button" class="btn btn-secondary" ng-click="vm.hienModalReset = false" ng-disabled="vm.dangReset">Hủy</button>
+        <button type="button" class="btn btn-primary" ng-click="vm.xacNhanReset()" ng-disabled="vm.dangReset" style="background: #d97706;">
+          <span ng-if="!vm.dangReset"><i class="bi bi-arrow-counterclockwise"></i> Xác nhận reset</span>
+          <span ng-if="vm.dangReset">Đang khôi phục...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../angular.min.js"></script>
+  <script src="../js/cau-hinh.js"></script>
+  <script src="../js/angular-app.js"></script>
+  <script src="../js/xac-thuc.js"></script>
+  <script src="../js/goi-api.js"></script>
+  <script src="../js/tien-ich.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      angular.module('lmsApp').controller('DangNhapController', ['ApiService', function (ApiService) {
+        var vm = this;
+        var KEY_LICH_SU = 'ctlms_lich_su_tai_khoan';
+        vm.form = { tenDangNhap: '', matKhau: '' };
+        vm.dangXuLy = false;
+        vm.thongBaoLoi = '';
+        vm.hienModalReset = false;
+        vm.dangReset = false;
+        vm.hienModalDangKy = false;
+        vm.dangDangKy = false;
+        vm.loiDangKy = '';
+        vm.formDangKy = { tenDangNhap: '', matKhau: '', soDienThoai: '', quyenHan: 'Học viên' };
+
+        vm.moModalDangKy = function () {
+          vm.loiDangKy = '';
+          vm.formDangKy = { tenDangNhap: '', matKhau: '', soDienThoai: '', quyenHan: 'Học viên' };
+          vm.hienModalDangKy = true;
+        };
+
+        vm.xuLyDangKy = function () {
+          var u = (vm.formDangKy.tenDangNhap || '').trim();
+          var p = (vm.formDangKy.matKhau || '').trim();
+          var s = (vm.formDangKy.soDienThoai || '').trim();
+          if (!u) { vm.loiDangKy = 'Tên đăng nhập không được để trống.'; return; }
+          if (!p) { vm.loiDangKy = 'Mật khẩu không được để trống.'; return; }
+          if (!/^[A-Za-z]/.test(p)) { vm.loiDangKy = 'Mật khẩu không được bắt đầu bằng số hoặc ký tự đặc biệt.'; return; }
+          if (!/(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9])/.test(p)) { vm.loiDangKy = 'Mật khẩu bắt buộc phải có cả chữ, số và ký tự đặc biệt.'; return; }
+          if (!/^[0-9+]{8,15}$/.test(s)) { vm.loiDangKy = 'Số điện thoại không hợp lệ.'; return; }
+
+          vm.dangDangKy = true;
+          vm.loiDangKy = '';
+          ApiService.dangKy({
+            tenDangNhap: u,
+            matKhau: p,
+            soDienThoai: s,
+            quyenHan: vm.formDangKy.quyenHan
+          }).then(function (res) {
+            vm.hienModalDangKy = false;
+            vm.form.tenDangNhap = u;
+            vm.form.matKhau = '';
+            TienIch.thongBao((res.data && res.data.message) || 'Đăng ký tài khoản thành công!', 'thanh-cong');
+          }).catch(function (err) {
+            vm.loiDangKy = (err && err.data && (err.data.message || err.data.detail)) || 'Đăng ký thất bại. Vui lòng thử lại.';
+          }).finally(function () {
+            vm.dangDangKy = false;
+          });
+        };
+        vm.lichSuTaiKhoan = [];
+        vm.hienGoiY = false;
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY_LICH_SU) || '[]');
+          if (Array.isArray(saved)) vm.lichSuTaiKhoan = saved;
+        } catch (e) {}
+
+        vm.goiYLoc = function () {
+          var q = (vm.form.tenDangNhap || '').trim().toLowerCase();
+          if (!q) return vm.lichSuTaiKhoan;
+          return vm.lichSuTaiKhoan.filter(function (u) {
+            return String(u).toLowerCase().indexOf(q) !== -1;
+          });
+        };
+
+        vm.chonGoiY = function (u, $event) {
+          if ($event) $event.preventDefault();
+          vm.form.tenDangNhap = u;
+          vm.hienGoiY = false;
+        };
+
+        vm.xoaGoiY = function (u, $event) {
+          if ($event) {
+            $event.preventDefault();
+            $event.stopPropagation();
+          }
+          vm.lichSuTaiKhoan = vm.lichSuTaiKhoan.filter(function (x) { return x !== u; });
+          try {
+            localStorage.setItem(KEY_LICH_SU, JSON.stringify(vm.lichSuTaiKhoan));
+          } catch (e) {}
+        };
+
+        vm.anGoiY = function () {
+          vm.hienGoiY = false;
+        };
+
+        function luuLichSuTaiKhoan(username) {
+          if (!username) return;
+          var list = vm.lichSuTaiKhoan.filter(function (x) { return x !== username; });
+          list.unshift(username);
+          vm.lichSuTaiKhoan = list.slice(0, 10);
+          try {
+            localStorage.setItem(KEY_LICH_SU, JSON.stringify(vm.lichSuTaiKhoan));
+          } catch (e) {}
+        }
+
+        vm.dienNhanh = function (u, p) {
+          vm.form.tenDangNhap = u;
+          vm.form.matKhau = p;
+        };
+
+        vm.moModalReset = function () {
+          vm.hienModalReset = true;
+        };
+
+        vm.xacNhanReset = function () {
+          vm.dangReset = true;
+          ApiService.resetDuLieuMau()
+            .then(function (res) {
+              localStorage.clear();
+              sessionStorage.clear();
+              vm.hienModalReset = false;
+              TienIch.thongBao((res.data && res.data.message) || 'Đã khôi phục dữ liệu mẫu chuẩn thành công!', 'thanh-cong');
+            })
+            .catch(function (err) {
+              var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Không thể kết nối máy chủ để khôi phục dữ liệu.';
+              TienIch.thongBao(msg, 'nguy-hiem');
+            })
+            .finally(function () {
+              vm.dangReset = false;
+            });
+        };
+
+        vm.xuLyDangNhap = function () {
+          var matKhau = (vm.form.matKhau || '').trim();
+          var tenDangNhap = (vm.form.tenDangNhap || '').trim();
+          if (!tenDangNhap) {
+            vm.thongBaoLoi = 'Tên đăng nhập không được để trống.';
+            return;
+          }
+          if (!matKhau) {
+            vm.thongBaoLoi = 'Mật khẩu không được để trống.';
+            return;
+          }
+          if (!/^[A-Za-z]/.test(matKhau)) {
+            vm.thongBaoLoi = 'Mật khẩu không được bắt đầu bằng số hoặc ký tự đặc biệt.';
+            return;
+          }
+          if (!/(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9])/.test(matKhau)) {
+            vm.thongBaoLoi = 'Mật khẩu bắt buộc phải có cả chữ, số và ký tự đặc biệt.';
+            return;
+          }
+
+          vm.dangXuLy = true;
+          vm.thongBaoLoi = '';
+
+          ApiService.dangNhap(vm.form).then(function (res) {
+            var data = res.data;
+            if (data && data.success) {
+              var user = data.data;
+              var token = user.token || user.accessToken;
+              luuLichSuTaiKhoan(user.tenDangNhap || tenDangNhap);
+              XacThuc.luuPhien(user, token, user.refreshToken);
+              TienIch.thongBao('Đăng nhập thành công! Chào mừng ' + (user.hoTen || user.tenDangNhap), 'thanh-cong');
+              setTimeout(function () {
+                window.location.replace('tong-quan.html');
+              }, 250);
+            } else {
+              vm.thongBaoLoi = (data && data.message) ? data.message : 'Tên đăng nhập hoặc mật khẩu không chính xác.';
+            }
+          }).catch(function (err) {
+            if (err && err.status === -1) {
+              vm.thongBaoLoi = 'Không thể kết nối tới API Gateway (http://localhost:5200). Vui lòng kiểm tra backend đã khởi động.';
+            } else {
+              vm.thongBaoLoi = (err && err.data && (err.data.message || err.data.detail))
+                ? (err.data.message || err.data.detail)
+                : 'Tên đăng nhập hoặc mật khẩu không chính xác.';
+            }
+          }).finally(function () {
+            vm.dangXuLy = false;
+          });
+        };
+      }]);
+    })();
+  </script>
+</body>
+</html>

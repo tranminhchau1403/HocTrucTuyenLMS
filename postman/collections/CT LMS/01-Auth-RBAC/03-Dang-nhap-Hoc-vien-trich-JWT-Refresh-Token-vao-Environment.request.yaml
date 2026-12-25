@@ -1,0 +1,39 @@
+$kind: http-request
+name: 'Đăng nhập Học viên (trích JWT + Refresh Token vào Environment)'
+method: POST
+url: '{{baseUrl}}/gateway/XacThuc/DangNhap'
+order: 3000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "tenDangNhap": "{{student_username}}",
+      "matKhau": "{{student_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+      });
+      pm.test("Đăng nhập Học viên: nhận AccessToken (JWT) và RefreshToken", () => {
+        const j = pm.response.json();
+        const d = j.data;
+        pm.expect(d.quyenHan).to.eql('Học viên');
+        pm.expect(d.accessToken.split('.'), 'JWT 3 phần').to.have.lengthOf(3);
+        pm.expect(d.refreshToken).to.be.a('string').and.not.empty;
+        pm.expect(d.maNguoiDung).to.be.a('number');
+        pm.environment.set('student_token', d.accessToken);
+        pm.environment.set('refresh_token', d.refreshToken);
+        pm.environment.set('student_user_id', d.maNguoiDung);
+        pm.environment.set('student_id', d.maSinhVien);
+      });
+    language: text/javascript

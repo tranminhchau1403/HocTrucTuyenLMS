@@ -1,0 +1,42 @@
+$kind: http-request
+name: 'Admin: danh sách người dùng có phân trang/tìm kiếm/sắp xếp → 200'
+method: GET
+url: '{{baseUrl}}/gateway/NguoiDung/LayDanhSach?quyenHan=H%E1%BB%8Dc%20vi%C3%AAn&tuKhoa=hocvien&trang=1&kichThuocTrang=5&sortBy=TenDangNhap&sortOrder=asc'
+order: 1000
+queryParams:
+  - key: quyenHan
+    value: 'H%E1%BB%8Dc%20vi%C3%AAn'
+  - key: tuKhoa
+    value: 'hocvien'
+  - key: trang
+    value: '1'
+  - key: kichThuocTrang
+    value: '5'
+  - key: sortBy
+    value: 'TenDangNhap'
+  - key: sortOrder
+    value: 'asc'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{admin_token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+        pm.expect(j.data.items.length).to.be.at.most(5);
+        pm.expect(j.data.items.every(u => u.quyenHan === 'Học viên')).to.eql(true);
+        pm.expect(j.data.items.every(u => !u.matKhau), 'không lộ mật khẩu').to.eql(true);
+        pm.expect(j.paginationMeta, 'paginationMeta').to.be.an('object');
+        pm.expect(j.paginationMeta.pageIndex).to.eql(1);
+        pm.expect(j.paginationMeta.pageSize).to.eql(5);
+        pm.expect(j.paginationMeta.totalItems).to.be.above(0);
+      });
+    language: text/javascript

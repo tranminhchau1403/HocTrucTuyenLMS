@@ -1,0 +1,38 @@
+$kind: http-request
+name: 'Giảng viên thêm bài giảng 1 → 200'
+method: POST
+url: '{{baseUrl}}/gateway/GiangVien/BaiGiang/Them'
+order: 10000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{teacher_token}}'
+body:
+  type: json
+  content: |-
+    {
+      "maKhoaHoc": {{courseId}},
+      "soThuTu": 1,
+      "tieuDe": "[PM] Bài 1 - {{runId}}",
+      "loaiBaiGiang": "Video",
+      "thoiLuong": 10,
+      "url": "https://example.com/pm/bai-1.mp4"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+        pm.expect(j.data.maBaiGiang).to.be.a('number');
+        pm.environment.set('lessonId', j.data.maBaiGiang);
+      });
+    language: text/javascript

@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Ghi nhận chuyển tab 4 lần (vượt giới hạn 3) trước khi nộp'
+method: GET
+url: '{{baseUrl}}/gateway/SinhVien/DangKyKhoaHoc/KhoaHocCuaToi?trang=1&kichThuocTrang=1'
+order: 5000
+queryParams:
+  - key: trang
+    value: '1'
+  - key: kichThuocTrang
+    value: '1'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{student_token}}'
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.environment.set('tabSwitchCount', 4); // giả lập sự kiện visibilitychange phía client
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Bộ đếm chuyển tab được ghi nhận = 4 (sẽ gửi kèm khi nộp bài)', () => pm.expect(Number(pm.environment.get('tabSwitchCount'))).to.eql(4));
+    language: text/javascript

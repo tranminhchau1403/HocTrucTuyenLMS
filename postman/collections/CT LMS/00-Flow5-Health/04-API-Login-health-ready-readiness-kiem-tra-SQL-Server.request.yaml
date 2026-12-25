@@ -1,0 +1,11 @@
+$kind: http-request
+name: 'API_Login - /health/ready (readiness (kiểm tra SQL Server))'
+method: GET
+url: '{{loginServiceUrl}}/health/ready'
+order: 4000
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Body = Healthy (không Degraded/Unhealthy)', () => pm.expect(pm.response.text()).to.eql('Healthy'));
+    language: text/javascript

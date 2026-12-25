@@ -1,0 +1,30 @@
+$kind: http-request
+name: 'Bản nháp KHÔNG xuất hiện trong danh mục công khai (Học viên tra cứu)'
+method: GET
+url: '{{baseUrl}}/gateway/SinhVien/KhoaHoc/TraCuu?tuKhoa={{runId}}'
+order: 9000
+queryParams:
+  - key: tuKhoa
+    value: '{{runId}}'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{student_token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+      });
+      pm.test("data là PagedResult có mảng items", () => {
+        const j = pm.response.json();
+        pm.expect(j.data.items, 'items').to.be.an('array');
+        pm.expect(j.data.items.map(x => x.maKhoaHoc)).to.not.include(Number(pm.environment.get('courseId')));
+      });
+    language: text/javascript

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi" ng-app="lmsApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý khóa học - CT LMS</title>
+  <link rel="icon" type="image/svg+xml" href="../img/ct-lms-logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../css/chung.css" />
+  <link rel="stylesheet" href="../css/giao-dien.css" />
+</head>
+<body ng-controller="QuanLyKhoaHocController as vm">
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <a href="tong-quan.html" class="header-brand" title="CT LMS">
+          <img src="../img/ct-lms-logo.svg" alt="CT LMS Logo" />
+        </a>
+        <nav id="header-navbar-links" class="nav-links"></nav>
+      </div>
+      <div class="header-actions" id="header-user-actions"></div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+      <div class="breadcrumb-nav" style="margin-bottom: 0;">
+        <a href="tong-quan.html"><i class="bi bi-house"></i> Trang chủ</a>
+        <span>/</span>
+        <span class="active">Quản lý khóa học</span>
+      </div>
+      <button class="btn btn-primary" ng-click="vm.moModalThem()" style="padding: 0.5rem 1rem;">
+        <i class="bi bi-plus-circle"></i> Thêm khóa học mới
+      </button>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; overflow-x: auto; padding-bottom: 0.25rem;">
+      <button class="btn" ng-class="vm.boLocDuyet === '' ? 'btn-primary' : 'btn-secondary'" ng-click="vm.locTheoTrangThai('')">Tất cả ({{ vm.danhSachKhoaHoc.length }})</button>
+      <button class="btn" ng-class="vm.boLocDuyet === 'Chờ duyệt' ? 'btn-primary' : 'btn-secondary'" ng-click="vm.locTheoTrangThai('Chờ duyệt')">Chờ duyệt ({{ vm.demTheoTrangThai('Chờ duyệt') }})</button>
+      <button class="btn" ng-class="vm.boLocDuyet === 'Đã duyệt' ? 'btn-primary' : 'btn-secondary'" ng-click="vm.locTheoTrangThai('Đã duyệt')">Đã duyệt</button>
+      <button class="btn" ng-class="vm.boLocDuyet === 'Bản nháp' ? 'btn-primary' : 'btn-secondary'" ng-click="vm.locTheoTrangThai('Bản nháp')">Bản nháp</button>
+      <button class="btn" ng-class="vm.boLocDuyet === 'Từ chối' ? 'btn-primary' : 'btn-secondary'" ng-click="vm.locTheoTrangThai('Từ chối')">Từ chối</button>
+    </div>
+
+    <div style="background: white; border: 1px solid var(--border); border-radius: 12px; padding: clamp(1rem, 2.5vw, 1.5rem);">
+      <div class="table-wrapper desktop-table">
+        <table class="bang" style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border); text-align: left;">
+              <th style="padding: 0.75rem 0.5rem; width: 60px;">Mã</th>
+              <th style="padding: 0.75rem 0.5rem;">Tên khóa học</th>
+              <th style="padding: 0.75rem 0.5rem;">Danh mục</th>
+              <th style="padding: 0.75rem 0.5rem;">Giảng viên</th>
+              <th style="padding: 0.75rem 0.5rem;">Học phí</th>
+              <th style="padding: 0.75rem 0.5rem;">Phê duyệt</th>
+              <th style="padding: 0.75rem 0.5rem; text-align: right; width: 250px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="kh in vm.danhSachKhoaHocHienThi" style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 0.75rem 0.5rem;"><strong>#{{ kh.maKhoaHoc }}</strong></td>
+              <td style="padding: 0.75rem 0.5rem;">
+                <strong style="color: var(--text-main); font-size: 0.95rem;">{{ kh.tenKhoaHoc }}</strong>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">{{ kh.moTa | catNgan:55 }}</div>
+              </td>
+              <td style="padding: 0.75rem 0.5rem;"><span class="role-tag">{{ kh.tenDanhMuc }}</span></td>
+              <td style="padding: 0.75rem 0.5rem; font-size: 0.85rem;">{{ kh.tenGiangVien }}</td>
+              <td style="padding: 0.75rem 0.5rem;"><strong style="color: #0284c7;">{{ kh.gia | tienVND }}</strong></td>
+              <td style="padding: 0.75rem 0.5rem;">
+                <span class="badge" ng-class="{'badge-xanh': kh.trangThaiDuyet === 'Đã duyệt', 'badge-lam': kh.trangThaiDuyet === 'Chờ duyệt', 'badge-do': kh.trangThaiDuyet === 'Từ chối', 'badge-cam': kh.trangThaiDuyet === 'Bản nháp'}">
+                  {{ kh.trangThaiDuyet }}
+                </span>
+              </td>
+              <td style="padding: 0.75rem 0.5rem; text-align: right; white-space: nowrap;">
+                <button ng-if="vm.vaiTro === 'Giảng viên' && (kh.trangThaiDuyet === 'Bản nháp' || kh.trangThaiDuyet === 'Từ chối')" class="btn btn-secondary" ng-click="vm.guiDuyet(kh)" title="Gửi duyệt" style="padding: 0.35rem 0.6rem; color: #0284c7;">
+                  <i class="bi bi-send"></i>
+                </button>
+                <button ng-if="vm.vaiTro === 'Admin' && kh.trangThaiDuyet === 'Chờ duyệt'" class="btn btn-primary" ng-click="vm.duyetKhoaHoc(kh, 'Đã duyệt')" title="Duyệt" style="padding: 0.35rem 0.6rem; background: #16a34a;">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button ng-if="vm.vaiTro === 'Admin' && kh.trangThaiDuyet === 'Chờ duyệt'" class="btn btn-secondary" ng-click="vm.duyetKhoaHoc(kh, 'Từ chối')" title="Từ chối" style="padding: 0.35rem 0.6rem; color: #dc2626;">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+                <button class="btn btn-secondary" ng-click="vm.moModalSua(kh)" title="Sửa khóa học" style="padding: 0.35rem 0.6rem;">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-secondary" ng-click="vm.xoaKhoaHoc(kh)" title="Xóa khóa học" style="padding: 0.35rem 0.6rem; color: #dc2626;">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mobile-cards">
+        <div class="mobile-data-card" ng-repeat="kh in vm.danhSachKhoaHocHienThi">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+            <div>
+              <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">#{{ kh.maKhoaHoc }} • {{ kh.tenDanhMuc }}</span>
+              <div style="font-weight: 700; font-size: 0.92rem;">{{ kh.tenKhoaHoc }}</div>
+            </div>
+            <span class="badge" ng-class="{'badge-xanh': kh.trangThaiDuyet === 'Đã duyệt', 'badge-lam': kh.trangThaiDuyet === 'Chờ duyệt', 'badge-do': kh.trangThaiDuyet === 'Từ chối', 'badge-cam': kh.trangThaiDuyet === 'Bản nháp'}">{{ kh.trangThaiDuyet }}</span>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.45rem; padding-top: 0.5rem; border-top: 1px dashed var(--border);">
+            <button class="btn btn-secondary" ng-click="vm.moModalSua(kh)" style="font-size: 0.75rem;"><i class="bi bi-pencil"></i> Sửa</button>
+            <button class="btn btn-secondary" ng-click="vm.xoaKhoaHoc(kh)" style="font-size: 0.75rem; color: #dc2626;"><i class="bi bi-trash"></i> Xóa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Thêm / Sửa Khóa Học -->
+    <div ng-if="vm.hienModal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 1rem;">
+      <div style="max-width: 520px; width: 100%; background: white; border-radius: 14px; padding: clamp(1.25rem, 4vw, 2rem);">
+        <h3 style="font-size: 1.2rem; font-weight: 800; margin: 0 0 1.25rem 0;">
+          {{ vm.dangSua ? 'Chỉnh sửa khóa học #' + vm.formKhoaHoc.maKhoaHoc : 'Thêm khóa học mới' }}
+        </h3>
+        <form ng-submit="vm.luuKhoaHoc()">
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.825rem; font-weight: 600; margin-bottom: 0.35rem;">Tên khóa học</label>
+            <input type="text" ng-model="vm.formKhoaHoc.tenKhoaHoc" required style="width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 8px;" />
+          </div>
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.825rem; font-weight: 600; margin-bottom: 0.35rem;">Danh mục</label>
+            <select ng-model="vm.formKhoaHoc.maDanhMuc" ng-options="dm.maDanhMuc as dm.tenDanhMuc for dm in vm.danhSachDanhMuc" required style="width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 8px;"></select>
+          </div>
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.825rem; font-weight: 600; margin-bottom: 0.35rem;">Học phí (VNĐ)</label>
+            <input type="number" min="0" ng-model="vm.formKhoaHoc.gia" required style="width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 8px;" />
+          </div>
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; font-size: 0.825rem; font-weight: 600; margin-bottom: 0.35rem;">Mô tả</label>
+            <textarea ng-model="vm.formKhoaHoc.moTa" rows="3" style="width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 8px;"></textarea>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+            <button type="button" class="btn btn-secondary" ng-click="vm.hienModal = false">Hủy</button>
+            <button type="submit" class="btn btn-primary">{{ vm.dangSua ? 'Lưu thay đổi' : 'Tạo khóa học' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="../angular.min.js"></script>
+  <script src="../js/cau-hinh.js"></script>
+  <script src="../js/angular-app.js"></script>
+  <script src="../js/xac-thuc.js"></script>
+  <script src="../js/goi-api.js"></script>
+  <script src="../js/tien-ich.js"></script>
+  <script src="../js/dieu-huong.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      angular.module('lmsApp').controller('QuanLyKhoaHocController', ['ApiService', function (ApiService) {
+        var vm = this;
+        var user = XacThuc.layNguoiDung() || {};
+        vm.vaiTro = user.quyenHan || 'Giảng viên';
+        vm.hienModal = false;
+        vm.dangSua = false;
+        vm.formKhoaHoc = {};
+        vm.boLocDuyet = '';
+        vm.danhSachDanhMuc = [];
+        vm.danhSachKhoaHoc = [];
+        vm.danhSachKhoaHocHienThi = [];
+
+        function taiDanhMuc() {
+          ApiService.layDanhSachDanhMuc().then(function (res) {
+            vm.danhSachDanhMuc = (res.data && Array.isArray(res.data.data)) ? res.data.data : [];
+          });
+        }
+
+        function taiDanhSachKhoaHoc() {
+          ApiService.layKhoaHocCuaToiGV({ trang: 1, kichThuocTrang: 100 })
+            .then(function (res) {
+              var payload = res.data && res.data.data ? res.data.data : null;
+              vm.danhSachKhoaHoc = (payload && Array.isArray(payload.items)) ? payload.items : [];
+              vm.apDungBoLoc();
+            })
+            .catch(function (err) {
+              var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Không thể tải danh sách khóa học.';
+              TienIch.thongBao(msg, 'nguy-hiem');
+            });
+        }
+
+        vm.apDungBoLoc = function () {
+          vm.danhSachKhoaHocHienThi = vm.boLocDuyet
+            ? vm.danhSachKhoaHoc.filter(function (k) { return k.trangThaiDuyet === vm.boLocDuyet; })
+            : vm.danhSachKhoaHoc;
+        };
+
+        vm.locTheoTrangThai = function (st) {
+          vm.boLocDuyet = st;
+          vm.apDungBoLoc();
+        };
+
+        vm.demTheoTrangThai = function (st) {
+          return vm.danhSachKhoaHoc.filter(function (k) { return k.trangThaiDuyet === st; }).length;
+        };
+
+        vm.moModalThem = function () {
+          vm.dangSua = false;
+          vm.formKhoaHoc = {
+            tenKhoaHoc: '',
+            maDanhMuc: vm.danhSachDanhMuc.length > 0 ? vm.danhSachDanhMuc[0].maDanhMuc : 1,
+            gia: 0,
+            moTa: '',
+            trangThai: true,
+            trangThaiDuyet: 'Bản nháp',
+            yeuCauHoanThanhBaiGiang: true
+          };
+          vm.hienModal = true;
+        };
+
+        vm.moModalSua = function (kh) {
+          vm.dangSua = true;
+          vm.formKhoaHoc = {
+            maKhoaHoc: kh.maKhoaHoc,
+            maDanhMuc: kh.maDanhMuc,
+            maGiangVien: kh.maGiangVien,
+            tenKhoaHoc: kh.tenKhoaHoc,
+            moTa: kh.moTa || '',
+            gia: Number(kh.gia || 0),
+            trangThai: kh.trangThai,
+            yeuCauHoanThanhBaiGiang: kh.yeuCauHoanThanhBaiGiang !== false
+          };
+          vm.hienModal = true;
+        };
+
+        vm.luuKhoaHoc = function () {
+          var req = vm.dangSua
+            ? ApiService.suaKhoaHoc(vm.formKhoaHoc.maKhoaHoc, vm.formKhoaHoc)
+            : ApiService.taoKhoaHoc(vm.formKhoaHoc);
+
+          req.then(function () {
+            vm.hienModal = false;
+            TienIch.thongBao(vm.dangSua ? 'Đã cập nhật khóa học!' : 'Đã tạo khóa học mới!', 'thanh-cong');
+            taiDanhSachKhoaHoc();
+          }).catch(function (err) {
+            var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Lưu khóa học thất bại.';
+            TienIch.thongBao(msg, 'nguy-hiem');
+          });
+        };
+
+        vm.guiDuyet = function (kh) {
+          ApiService.guiDuyetKhoaHoc(kh.maKhoaHoc)
+            .then(function () {
+              TienIch.thongBao('Đã gửi khóa học chờ phê duyệt!', 'thanh-cong');
+              taiDanhSachKhoaHoc();
+            })
+            .catch(function (err) {
+              var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Gửi duyệt thất bại.';
+              TienIch.thongBao(msg, 'nguy-hiem');
+            });
+        };
+
+        vm.duyetKhoaHoc = function (kh, trangThai) {
+          var lyDo = '';
+          if (trangThai === 'Từ chối') {
+            lyDo = prompt('Nhập lý do từ chối khóa học:');
+            if (!lyDo) return;
+          }
+          ApiService.pheDuyetKhoaHoc(kh.maKhoaHoc, { trangThaiDuyet: trangThai, lyDoTuChoi: lyDo })
+            .then(function () {
+              TienIch.thongBao('Đã cập nhật trạng thái duyệt khóa học!', 'thanh-cong');
+              taiDanhSachKhoaHoc();
+            })
+            .catch(function (err) {
+              var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Phê duyệt thất bại.';
+              TienIch.thongBao(msg, 'nguy-hiem');
+            });
+        };
+
+        vm.xoaKhoaHoc = function (kh) {
+          if (!confirm('Bạn có chắc muốn xóa khóa học "' + kh.tenKhoaHoc + '"?')) return;
+          ApiService.xoaKhoaHoc(kh.maKhoaHoc)
+            .then(function () {
+              TienIch.thongBao('Đã xóa khóa học!', 'thanh-cong');
+              taiDanhSachKhoaHoc();
+            })
+            .catch(function (err) {
+              var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Xóa khóa học thất bại.';
+              TienIch.thongBao(msg, 'nguy-hiem');
+            });
+        };
+
+        taiDanhMuc();
+        taiDanhSachKhoaHoc();
+      }]);
+    })();
+  </script>
+</body>
+</html>

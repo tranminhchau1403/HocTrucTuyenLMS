@@ -1,0 +1,32 @@
+$kind: http-request
+name: 'Tạo khóa học danh mục không hợp lệ → 400'
+method: POST
+url: '{{baseUrl}}/gateway/GiangVien/KhoaHoc/TaoKhoaHoc'
+order: 5000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{teacher_token}}'
+body:
+  type: json
+  content: |-
+    {
+      "maDanhMuc": 0,
+      "tenKhoaHoc": "[PM] danh muc sai",
+      "gia": 0
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 400', () => pm.response.to.have.status(400));
+      pm.test("Body lỗi theo chuẩn ApiResponse / RFC 7807 (400)", () => {
+        const j = pm.response.json();
+        if ('success' in j) pm.expect(j.success, 'success').to.eql(false);
+        pm.expect(j.statusCode || j.status, 'statusCode/status').to.eql(400);
+        pm.expect(j.message || j.detail || j.title, 'message/detail').to.be.a('string').and.not.empty;
+      });
+    language: text/javascript

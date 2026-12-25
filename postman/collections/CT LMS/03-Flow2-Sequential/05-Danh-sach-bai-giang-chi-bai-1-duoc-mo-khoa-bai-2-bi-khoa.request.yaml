@@ -1,0 +1,30 @@
+$kind: http-request
+name: 'Danh sách bài giảng: chỉ bài 1 được mở khóa, bài 2 bị khóa'
+method: GET
+url: '{{baseUrl}}/gateway/SinhVien/BaiGiang/LayDanhSach/{{courseId}}?maDangKy={{enrollmentId}}'
+order: 5000
+queryParams:
+  - key: maDangKy
+    value: '{{enrollmentId}}'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{student_token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test("Body theo chuẩn ApiResponse<T> (success, statusCode, message, data)", () => {
+        const j = pm.response.json();
+        pm.expect(j.success, 'success').to.eql(true);
+        pm.expect(j.statusCode, 'statusCode').to.eql(200);
+        pm.expect(j.message, 'message').to.be.a('string');
+        pm.expect(j, 'data').to.have.property('data');
+        const l = j.data.slice().sort((a, b) => a.soThuTu - b.soThuTu);
+        pm.expect(l).to.have.lengthOf(2);
+        pm.expect(l[0].duocMoKhoa, 'bài 1 mở').to.eql(true);
+        pm.expect(l[1].duocMoKhoa, 'bài 2 khóa').to.eql(false);
+        pm.expect(l[0].daHoanThanh).to.eql(false);
+      });
+    language: text/javascript

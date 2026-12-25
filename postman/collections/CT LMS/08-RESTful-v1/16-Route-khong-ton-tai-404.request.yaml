@@ -1,0 +1,15 @@
+$kind: http-request
+name: 'Route không tồn tại → 404'
+method: GET
+url: '{{adminServiceUrl}}/api/v1/khong-ton-tai'
+order: 16000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{admin_token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 404', () => pm.response.to.have.status(404));
+    language: text/javascript

@@ -1,0 +1,22 @@
+## .NET Build & Cache
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Visual Studio & VS Code
+.vs/
+.vscode/
+*.DotSettings.user
+
+## Docker & Local Temp
+.dockerignore.swp
+.postman/
+
+## Specific Workspace Files
+Giáo trình.pdf

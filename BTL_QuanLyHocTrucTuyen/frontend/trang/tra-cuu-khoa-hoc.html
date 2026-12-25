@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi" ng-app="lmsApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khám phá khóa học - CT LMS</title>
+  <link rel="icon" type="image/svg+xml" href="../img/ct-lms-logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../css/chung.css" />
+  <link rel="stylesheet" href="../css/giao-dien.css" />
+</head>
+<body ng-controller="TraCuuKhoaHocController as vm">
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left">
+        <a href="tong-quan.html" class="header-brand" title="CT LMS">
+          <img src="../img/ct-lms-logo.svg" alt="CT LMS Logo" class="h-8 sm:h-9 w-auto object-contain" />
+        </a>
+        <nav id="header-navbar-links" class="nav-links"></nav>
+      </div>
+      <div class="header-actions" id="header-user-actions"></div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <nav class="breadcrumb-nav">
+      <a href="tong-quan.html"><i class="bi bi-house-door"></i> Trang chủ</a>
+      <span>/</span>
+      <span class="active">Khám phá khóa học</span>
+    </nav>
+
+    <div class="search-bar">
+      <input
+        type="text"
+        ng-model="vm.boLoc.tuKhoa"
+        placeholder="Tìm kiếm khóa học..."
+        ng-change="vm.timKiem()"
+      />
+      <span class="search-icon"><i class="bi bi-search"></i></span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.35rem;">
+      <div class="filter-pills">
+        <button type="button" class="pill-btn" ng-class="{'active': vm.boLoc.maDanhMuc === null}" ng-click="vm.chonDanhMuc(null)">
+          <i class="bi bi-grid"></i> Tất cả ({{ vm.tongSoKhoaHoc }})
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          ng-repeat="dm in vm.danhSachDanhMuc"
+          ng-class="{'active': vm.boLoc.maDanhMuc === dm.maDanhMuc}"
+          ng-click="vm.chonDanhMuc(dm.maDanhMuc)"
+        >
+          {{ dm.tenDanhMuc }}
+        </button>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.85rem;">
+        <span style="color: var(--text-muted); font-weight: 500;">
+          Hiển thị <strong>{{ vm.danhSachKhoaHoc.length }}</strong> khóa học phù hợp
+        </span>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <label style="color: var(--text-muted); font-size: 13px;">Sắp xếp:</label>
+          <select
+            ng-model="vm.boLoc.sapXep"
+            ng-change="vm.timKiem()"
+            style="padding: 0.4rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: white; outline: none; cursor: pointer;"
+          >
+            <option value="moi-nhat">Mới nhất</option>
+            <option value="mien-phi">Học phí tăng dần</option>
+            <option value="co-phi">Học phí giảm dần</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="course-grid">
+      <div class="course-block" ng-repeat="kh in vm.danhSachKhoaHoc">
+        <div class="thumb-box">
+          <img ng-src="{{ vm.layAnhBia(kh.maKhoaHoc) }}" alt="{{ kh.tenKhoaHoc }}" />
+          <div class="ribbon-bookmark" ng-class="kh.gia === 0 ? 'ribbon-free' : 'ribbon-featured'">
+            {{ kh.gia === 0 ? 'MIỄN PHÍ' : 'CHUYÊN SÂU' }}
+          </div>
+          <div class="thumb-overlay">
+            <button type="button" class="btn btn-primary" ng-click="vm.ghiDanhHoacHoc(kh)">
+              <i class="bi bi-play-circle"></i> {{ vm.daGhiDanh(kh.maKhoaHoc) ? 'Vào học' : 'Ghi danh' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="course-card-body">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); margin-bottom: 0.4rem;">
+              <span style="color: var(--primary); font-weight: 600;">{{ kh.tenDanhMuc }}</span>
+              <span>#{{ kh.maKhoaHoc }}</span>
+            </div>
+            <h4 class="course-title" title="{{ kh.tenKhoaHoc }}">{{ kh.tenKhoaHoc }}</h4>
+            <p style="font-size: 12px; color: var(--text-muted); margin: 0.25rem 0 0 0;">{{ kh.moTa | catNgan:75 }}</p>
+          </div>
+
+          <div style="margin-top: 0.75rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text-muted); margin-bottom: 0.65rem;">
+              <span style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 150px;">
+                <i class="bi bi-person-badge"></i> {{ kh.tenGiangVien }}
+              </span>
+              <strong style="color: var(--primary); font-size: 13.5px;">{{ kh.gia | tienVND }}</strong>
+            </div>
+
+            <button
+              type="button"
+              class="btn"
+              ng-if="vm.vaiTro === 'Học viên'"
+              ng-class="vm.daGhiDanh(kh.maKhoaHoc) ? 'btn-secondary' : 'btn-primary'"
+              ng-click="vm.ghiDanhHoacHoc(kh)"
+              style="width: 100%; padding: 0.55rem; justify-content: center; border-radius: 8px;"
+            >
+              <i class="bi" ng-class="vm.daGhiDanh(kh.maKhoaHoc) ? 'bi-play-circle-fill' : 'bi-mortarboard-fill'"></i>
+              <span>{{ vm.daGhiDanh(kh.maKhoaHoc) ? 'Tiếp tục học' : 'Ghi danh ngay' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div ng-if="vm.danhSachKhoaHoc.length === 0" style="text-align: center; padding: 4rem 1rem; color: var(--text-muted); background: white; border-radius: 12px; border: 1px solid var(--border);">
+      <i class="bi bi-inbox" style="font-size: 2.5rem; opacity: 0.4;"></i>
+      <p style="margin-top: 0.5rem; font-size: 14px;">Không tìm thấy khóa học nào phù hợp với điều kiện lọc.</p>
+    </div>
+  </main>
+
+  <script src="../angular.min.js"></script>
+  <script src="../js/cau-hinh.js"></script>
+  <script src="../js/angular-app.js"></script>
+  <script src="../js/xac-thuc.js"></script>
+  <script src="../js/goi-api.js"></script>
+  <script src="../js/tien-ich.js"></script>
+  <script src="../js/dieu-huong.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      angular.module('lmsApp').controller('TraCuuKhoaHocController', ['ApiService', function (ApiService) {
+        var vm = this;
+        var user = XacThuc.layNguoiDung() || {};
+        vm.vaiTro = user.quyenHan || 'Học viên';
+
+        var savedQuery = sessionStorage.getItem('app_search_query') || '';
+        if (savedQuery) sessionStorage.removeItem('app_search_query');
+
+        vm.boLoc = { tuKhoa: savedQuery, maDanhMuc: null, sapXep: 'moi-nhat' };
+        vm.danhSachKhoaHoc = [];
+        vm.danhSachDanhMuc = [];
+        vm.tongSoKhoaHoc = 0;
+        vm.enrolledIds = [];
+
+        var anhBia = [
+          'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80',
+          'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80',
+          'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=600&q=80',
+          'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80',
+          'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80',
+          'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=600&q=80'
+        ];
+        vm.layAnhBia = function (id) {
+          return anhBia[(Math.abs(id || 1) - 1) % anhBia.length];
+        };
+
+        vm.daGhiDanh = function (id) {
+          return vm.enrolledIds.indexOf(Number(id)) > -1;
+        };
+
+        vm.chonDanhMuc = function (maDm) {
+          vm.boLoc.maDanhMuc = maDm;
+          vm.timKiem();
+        };
+
+        vm.timKiem = function () {
+          var params = {
+            trang: 1,
+            kichThuocTrang: 100
+          };
+          if (vm.boLoc.tuKhoa) params.tuKhoa = vm.boLoc.tuKhoa;
+          if (vm.boLoc.maDanhMuc) params.maDanhMuc = vm.boLoc.maDanhMuc;
+          if (vm.boLoc.sapXep === 'mien-phi') {
+            params.sortBy = 'Gia'; params.sortOrder = 'ASC';
+          } else if (vm.boLoc.sapXep === 'co-phi') {
+            params.sortBy = 'Gia'; params.sortOrder = 'DESC';
+          } else {
+            params.sortBy = 'MaKhoaHoc'; params.sortOrder = 'ASC';
+          }
+
+          ApiService.traCuuKhoaHoc(params)
+            .then(function (res) {
+              var payload = res.data && res.data.data ? res.data.data : null;
+              var items = payload && Array.isArray(payload.items) ? payload.items : [];
+              vm.danhSachKhoaHoc = items;
+              if (!vm.boLoc.tuKhoa && !vm.boLoc.maDanhMuc) {
+                vm.tongSoKhoaHoc = (payload && payload.tongSo) ? payload.tongSo : items.length;
+              }
+            })
+            .catch(function (err) {
+              var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Không thể tải danh sách khóa học.';
+              TienIch.thongBao(msg, 'nguy-hiem');
+            });
+        };
+
+        vm.ghiDanhHoacHoc = function (kh) {
+          if (vm.daGhiDanh(kh.maKhoaHoc)) {
+            window.location.href = 'khoa-hoc-cua-toi.html?maKhoaHoc=' + kh.maKhoaHoc;
+            return;
+          }
+          ApiService.ghiDanhKhoaHoc(kh.maKhoaHoc)
+            .then(function () {
+              vm.enrolledIds.push(Number(kh.maKhoaHoc));
+              TienIch.thongBao('Đã ghi danh khóa: ' + kh.tenKhoaHoc, 'thanh-cong');
+              setTimeout(function () {
+                window.location.href = 'khoa-hoc-cua-toi.html?maKhoaHoc=' + kh.maKhoaHoc;
+              }, 300);
+            })
+            .catch(function (err) {
+              if (err && err.status === 409) {
+                window.location.href = 'khoa-hoc-cua-toi.html?maKhoaHoc=' + kh.maKhoaHoc;
+                return;
+              }
+              var msg = (err && err.data && (err.data.message || err.data.detail)) || 'Ghi danh thất bại.';
+              TienIch.thongBao(msg, 'nguy-hiem');
+            });
+        };
+
+        function taiDanhMucVaGhiDanh() {
+          ApiService.layDanhSachDanhMuc().then(function (res) {
+            vm.danhSachDanhMuc = (res.data && Array.isArray(res.data.data)) ? res.data.data : [];
+          });
+
+          if (vm.vaiTro === 'Học viên') {
+            ApiService.layKhoaHocCuaToiHV({ trang: 1, kichThuocTrang: 200 }).then(function (res) {
+              var payload = res.data && res.data.data ? res.data.data : null;
+              var items = payload && Array.isArray(payload.items) ? payload.items : [];
+              vm.enrolledIds = items.map(function (x) { return Number(x.maKhoaHoc); });
+            });
+          }
+        }
+
+        taiDanhMucVaGhiDanh();
+        vm.timKiem();
+      }]);
+    })();
+  </script>
+</body>
+</html>
